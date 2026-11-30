@@ -1063,7 +1063,8 @@ cdef class FFTW:
 
     def _get_normalise_idft(self):
         '''
-        If ``normalise_idft=True``, the inverse transform is scaled by 1/N.
+        The default ``normalise_idft`` setting for calls to this instance.
+        See :meth:`~pyfftw.FFTW.__call__` for the scaling in each direction.
         '''
         return self._normalise_idft
 
@@ -1725,8 +1726,8 @@ cdef class FFTW:
 
     def __call__(self, input_array=None, output_array=None,
             normalise_idft=None, ortho=None):
-        '''__call__(input_array=None, output_array=None, normalise_idft=True,
-                    ortho=False)
+        '''__call__(input_array=None, output_array=None, normalise_idft=None,
+                    ortho=None)
 
         Calling the class instance (optionally) updates the arrays, then
         calls :meth:`~pyfftw.FFTW.execute`, before optionally normalising
@@ -1736,11 +1737,15 @@ cdef class FFTW:
         functions (as distinct from manually updating the arrays and
         calling :meth:`~pyfftw.FFTW.execute`).
 
-        If ``normalise_idft`` is ``True`` (the default), then the output from
-        an inverse DFT (i.e. when the direction flag is ``'FFTW_BACKWARD'``) is
-        scaled by 1/N, where N is the product of the lengths of input array on
-        which the FFT is taken. If the direction is ``'FFTW_FORWARD'``, this
-        flag makes no difference to the output array.
+        For ``normalise_idft`` and ``ortho``, ``None`` uses the
+        corresponding setting from the plan.
+
+        When ``ortho`` is ``False``, ``normalise_idft`` selects which
+        direction is scaled by 1/N, where N is the product of the transform
+        lengths along the transformed axes. ``True`` (the default) scales
+        the inverse DFT (``'FFTW_BACKWARD'``) and leaves the forward DFT
+        unscaled. ``False`` scales the forward DFT (``'FFTW_FORWARD'``)
+        and leaves the inverse DFT unscaled.
 
         If ``ortho`` is ``True``, then the output of both forward
         and inverse DFT operations is scaled by 1/sqrt(N), where N is the
@@ -1750,8 +1755,8 @@ cdef class FFTW:
         output is equal to the sum of the squared values of the input).  In
         other words, the energy of the signal is preserved.
 
-        If either ``normalise_idft`` or ``ortho`` are ``True``, then
-        ifft(fft(A)) = A.
+        A forward DFT followed by its inverse with matching normalisation
+        settings recovers the input up to floating-point error.
 
         When ``input_array`` is something other than None, then the passed in
         array is coerced to be the same dtype as the input array used when the
